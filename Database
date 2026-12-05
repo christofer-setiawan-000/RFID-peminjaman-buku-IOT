@@ -1,0 +1,55 @@
+DROP DATABASE IF EXISTS db_perpustakaan;
+
+CREATE DATABASE db_perpustakaan;
+USE db_perpustakaan;
+
+DROP TABLE IF EXISTS Peminjaman;
+DROP TABLE IF EXISTS Buku;
+DROP TABLE IF EXISTS Pemustaka;
+
+CREATE TABLE Pemustaka (
+    Pemustaka_Id VARCHAR(50) NOT NULL,
+    Name VARCHAR(100) NOT NULL,
+    Umur INT,
+    Email VARCHAR(100) UNIQUE,
+    Password VARCHAR(255) NOT NULL,
+    PRIMARY KEY (Pemustaka_Id)
+);
+
+
+CREATE TABLE Buku (
+    Buku_Id VARCHAR(50) NOT NULL,
+    Judul VARCHAR(150) NOT NULL,
+    Pengarang VARCHAR(100),
+    Penerbit VARCHAR(100),
+    Genre VARCHAR(50),
+    PRIMARY KEY (Buku_Id)
+);
+
+-- 3. Tabel Peminjaman (Transaksi)
+CREATE TABLE Peminjaman (
+    Peminjaman_Id INT NOT NULL AUTO_INCREMENT,
+    Buku_Id VARCHAR(50) NOT NULL,
+    Pemustaka_Id VARCHAR(50) NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Dipinjam',
+    Tanggal_Pinjam DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (Peminjaman_Id),
+    FOREIGN KEY (Buku_Id) REFERENCES Buku(Buku_Id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    FOREIGN KEY (Pemustaka_Id) REFERENCES Pemustaka(Pemustaka_Id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+USE db_perpustakaan;
+INSERT INTO Pemustaka (Pemustaka_Id, Name, Umur, Email, Password) VALUES
+('A1B2C3D4', 'Revan', 21, 'Revan@xmail.com', '123456'),
+('E5F6G7H8', 'Alfonsus', 21, 'alfonsus@xmail.com', '123456');
+
+INSERT INTO Buku (Buku_Id, Judul, Pengarang, Penerbit, Genre) VALUES
+('11223344', 'Internet of Things: Architectures and Protocols', 'Pethuru Raj', 'CRC Press', 'Teknologi'),
+('55667788', 'Goyim', 'lellipaly, Eric', 'UNPAR', 'Sugesti');
+
+INSERT INTO Peminjaman (Buku_Id, Pemustaka_Id, Status) VALUES
+('11223344', 'A1B2C3D4', 'Dipinjam');
