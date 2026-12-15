@@ -1,8 +1,7 @@
 <?php
-    $host = "localhost";
-    $user = "root";
-    $pass = "";
-    $db   = "db_perpustakaan";
-
-    $conn = mysqli_connect($host, $user, $pass, $db);
+$conn = new mysqli("localhost", "root", "", "db_perpustakaan");
+if ($conn->connect_error) {
+    http_response_code(500);
+    die(json_encode(["status" => "error", "message" => "Koneksi database gagal"]));
+}
 ?>
