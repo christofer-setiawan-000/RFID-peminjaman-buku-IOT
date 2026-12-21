@@ -1,1 +1,1 @@
-{"status":"session_ended","message":"Sesi peminjaman selesai! Terima kasih, Eric (0 buku dipinjam).","member":null,"book":null,"updated_at":1797300925}
+{"status":"need_member","message":"Tempelkan kartu anggota Anda dulu sebelum memindai buku 'Love is Blur'!","member":null,"book":"Love is Blur","updated_at":1797845650}

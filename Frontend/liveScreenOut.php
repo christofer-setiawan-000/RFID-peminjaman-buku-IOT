@@ -2,8 +2,8 @@
 if (isset($_GET['poll'])) {
     header('Content-Type: application/json');
     $backendDir  = __DIR__ . '/../Backend';
-    $statusFile  = $backendDir . '/kiosk_status.json';
-    $sessionFile = $backendDir . '/active_user.json';
+    $statusFile  = $backendDir . '/kiosk_status_outbound.json';
+    $sessionFile = $backendDir . '/active_user_outbound.json';
 
     $data    = file_exists($statusFile) ? json_decode(file_get_contents($statusFile), true) : null;
     $session = file_exists($sessionFile) ? json_decode(file_get_contents($sessionFile), true) : null;
@@ -14,14 +14,14 @@ if (isset($_GET['poll'])) {
     if (!$sessionActive && (!$data || (time() - ($data['updated_at'] ?? 0) > 6))) {
         echo json_encode([
             "status"  => "idle",
-            "message" => "Silakan tempelkan Kartu Anggota Anda pada reader RFID...",
+            "message" => "Silakan tempelkan Kartu Anggota Anda pada reader RFID untuk pengembalian...",
             "member"  => null
         ]);
         exit;
     }
 
-    // Jika sesi masih aktif setelah 4 detik meminjam/gagal pinjam -> ingatkan cara STOP sesi
-    if ($sessionActive && in_array($data['status'] ?? '', ['borrowed', 'already_borrowed']) && (time() - $data['updated_at'] > 4)) {
+    // Jika sesi masih aktif setelah 4 detik mengembalikan/gagal -> ingatkan cara STOP sesi
+    if ($sessionActive && in_array($data['status'] ?? '', ['returned', 'not_borrowed']) && (time() - $data['updated_at'] > 4)) {
         echo json_encode([
             "status"  => "member_ok",
             "message" => "Halo " . $session['nama'] . "! Tempelkan tag buku berikutnya, atau TAP KARTU MEMBER Anda untuk selesai.",
@@ -39,7 +39,7 @@ if (isset($_GET['poll'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiosk Peminjaman Buku RFID</title>
+    <title>Kiosk Pengembalian Buku RFID</title>
     <style>
         body {
             font-family: 'Segoe UI', sans-serif;
@@ -79,30 +79,30 @@ if (isset($_GET['poll'])) {
         .state-member_ok { border-color: #3b82f6; }
         .state-member_ok .badge { background: #1d4ed8; color: #dbeafe; }
 
-        .state-borrowed { border-color: #22c55e; }
-        .state-borrowed .badge { background: #15803d; color: #dcfce7; }
+        .state-returned { border-color: #22c55e; }
+        .state-returned .badge { background: #15803d; color: #dcfce7; }
 
         .state-session_ended { border-color: #a855f7; }
         .state-session_ended .badge { background: #7e22ce; color: #f3e8ff; }
 
-        .state-need_member, .state-unknown, .state-busy_member, .state-already_borrowed { border-color: #ef4444; }
-        .state-need_member .badge, .state-unknown .badge, .state-busy_member .badge, .state-already_borrowed .badge { background: #b91c1c; color: #fee2e2; }
+        .state-need_member, .state-unknown, .state-busy_member, .state-not_borrowed { border-color: #ef4444; }
+        .state-need_member .badge, .state-unknown .badge, .state-busy_member .badge, .state-not_borrowed .badge { background: #b91c1c; color: #fee2e2; }
     </style>
 </head>
 <body>
     <div id="box" class="card state-idle">
         <div id="badge" class="badge">MENUNGGU KARTU</div>
-        <h1 id="message">Silakan tempelkan Kartu Anggota Anda pada reader RFID...</h1>
-        <p id="sub" class="sub">Sistem Peminjaman Perpustakaan IoT</p>
+        <h1 id="message">Silakan tempelkan Kartu Anggota Anda pada reader RFID untuk pengembalian...</h1>
+        <p id="sub" class="sub">Sistem Pengembalian Perpustakaan IoT</p>
     </div>
 
     <script>
         const labels = {
             idle: "MENUNGGU KARTU",
             member_ok: "SESI AKTIF — SCAN BUKU / TAP KARTU UNTUK STOP",
-            borrowed: "PEMINJAMAN BERHASIL",
-            already_borrowed: "BUKU SEDANG DIPINJAM",
-            session_ended: "SESI PEMINJAMAN SELESAI",
+            returned: "PENGEMBALIAN BERHASIL",
+            not_borrowed: "BUKU TIDAK SEDANG DIPINJAM",
+            session_ended: "SESI PENGEMBALIAN SELESAI",
             busy_member: "SESI ANGGOTA LAIN MASIH AKTIF",
             need_member: "AKSES DITOLAK",
             unknown: "KARTU TIDAK DIKENAL"
@@ -110,7 +110,7 @@ if (isset($_GET['poll'])) {
 
         async function checkStatus() {
             try {
-                const res = await fetch('liveScrenn.php?poll=1&t=' + Date.now());
+                const res = await fetch('liveScreenOut.php?poll=1&t=' + Date.now());
                 const data = await res.json();
 
                 const box = document.getElementById('box');
@@ -120,7 +120,7 @@ if (isset($_GET['poll'])) {
                 document.getElementById('message').textContent = data.message;
                 document.getElementById('sub').textContent = data.member
                     ? "Pemustaka Aktif: " + data.member + " (Tap kartu Anda lagi untuk mengakhiri sesi)"
-                    : "Sistem Peminjaman Perpustakaan IoT";
+                    : "Sistem Pengembalian Perpustakaan IoT";
             } catch (e) {
                 console.error(e);
             }
